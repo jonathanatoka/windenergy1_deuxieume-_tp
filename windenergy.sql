@@ -1,12 +1,12 @@
--- Activation de l'extension pgcrypto
+-- Activation de extension pgcrypto
 create
 extension if not exists pgcrypto;
 
--- Création de la fonction permettant de générer 10 caractères alphanumériques aléatoires
+-- Création de la function permanent de ignorer 10 caractere alphanumerics aléatoires
 create
 or replace function public.random_alphanumeric_10()
 returns text
-language plpgsql
+language plsql
 volatile
 set search_path = ''
 as $$
@@ -52,7 +52,7 @@ create table if not exists public.profiles
 ) on delete cascade,
     full_name text,
     email text,
-    created_at timestamptz default now
+    created_at timestamp default now
 (
 )
     );
@@ -78,10 +78,10 @@ create table if not exists public.turbines
     latitude double precision,
     longitude double precision,
     activated boolean default false,
-    last_seen_at timestamptz default now
+    last_seen_at timestamp default now
 (
 ),
-    created_at timestamptz default now
+    created_at timestamp default now
 (
 )
     );
@@ -111,15 +111,15 @@ create table if not exists public.pairing_codes
     code_hash text default public.random_alphanumeric_10
 (
 ),
-    created_at timestamptz default now
+    created_at timestamp default now
 (
 ),
-    expires_at timestamptz default
+    expires_at timestamp default
 (
     now
 (
 ) + interval '15 minutes'),
-    validated_at timestamptz,
+    validated_at timestamp,
     primary key
 (
     turbine_id,
@@ -150,10 +150,10 @@ create table if not exists public.telemetries
     power_w double precision,
     rotation_rpm double precision,
     orientation_deg double precision,
-    recorded_at timestamptz default now
+    recorded_at timestamp default now
 (
 ),
-    received_at timestamptz default now
+    received_at timestamp default now
 (
 ),
     primary key
@@ -178,7 +178,7 @@ create table if not exists public.telemetries_hourly
     max_power_w double precision,
     energy_wh double precision,
     avg_rpm double precision,
-    bucket_start timestamptz default now
+    bucket_start timestamp default now
 (
 ),
     primary key
@@ -206,11 +206,11 @@ alter table public.pairing_codes enable row level security;
 alter table public.telemetries enable row level security;
 alter table public.telemetries_hourly enable row level security;
 
--- Création automatique du profil lors de l'inscription dans auth.users
+-- Création automatic du profile lords de inscription dans auth.users
 create
 or replace function public.handle_new_user()
 returns trigger
-language plpgsql
+language plsql
 security definer
 set search_path = ''
 as $$
@@ -227,7 +227,7 @@ create trigger on_auth_user_created
     on auth.users
     for each row execute function public.handle_new_user();
 
--- Politiques RLS : profiles
+-- Politicises RLS : profiles
 create
 policy "Users can view their own profile"
 on public.profiles for
@@ -243,7 +243,7 @@ update
     using ((select auth.uid()) = id)
 with check ((select auth.uid()) = id);
 
--- Politiques RLS : turbines
+-- Politicises RLS : turbines
 create
 policy "Users can select their own turbines"
 on public.turbines for
@@ -271,7 +271,7 @@ on public.turbines for delete
 to authenticated
 using ((select auth.uid()) = profile_id);
 
--- Politiques RLS : telemetries
+-- Politicises RLS : telemetries
 create
 policy "Users can select their own turbines telemetry"
 on public.telemetries for
@@ -287,7 +287,7 @@ select
     )
     );
 
--- Politiques RLS : telemetries_hourly
+-- Politicises RLS : telemetries_hourly
 create
 policy "Users can select their own turbines telemetry hourly aggregates"
 on public.telemetries_hourly for
@@ -355,7 +355,7 @@ using (
     )
 );
 
--- Politiques RLS : pairing_codes
+-- Politicises RLS : pairing_codes
 create
 policy "Users can select their own turbines pairing codes"
 on public.pairing_codes for
@@ -418,7 +418,7 @@ using (
     )
 );
 
--- Insertion d'une télémétrie par la turbine
+-- Insertion dune télémétrie par la turbine
 create
 or replace function public.turbine_insert_telemetry(
     p_serial_number text,
@@ -428,7 +428,7 @@ or replace function public.turbine_insert_telemetry(
     p_orientation_deg double precision
 )
 returns void
-language plpgsql
+language plsql
 volatile
 security definer
 set search_path = ''
@@ -473,7 +473,7 @@ or replace function public.turbine_activate(
     p_hash_code text
 )
 returns text
-language plpgsql
+language plsql
 volatile
 security definer
 set search_path = ''

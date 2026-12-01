@@ -28,16 +28,16 @@ class AuthenticationRepositoryImpl extends AuthenticationRepository{
 
   @override
   FutureResult<dynamic> signOut() async {
-   try{
-     await dbService.signOut();
-     session = null;
-     if(getIt.isRegistered<Session>()){
-       getIt.unregister<Session>();
-     }
-     return Success();
-   } on ServerException catch(e){
-     return Error(reason: e.reason);
-   }
+    try{
+      await dbService.signOut();
+      session = null;
+      if(getIt.isRegistered<Session>()){
+        getIt.unregister<Session>();
+      }
+      return Success();
+    } on ServerException catch(e){
+      return Error(reason: e.reason);
+    }
   }
 
   @override
